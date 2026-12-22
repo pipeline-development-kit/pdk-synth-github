@@ -19,6 +19,14 @@ Part of the [pipeline-development-kit](https://github.com/pipeline-development-k
 
 Rust; depends on `pdk-plugin`, `pdk-yaml` and `pdk-testkit` from the `pdk-cli` repository (git tag until crates.io release). Output validated with actionlint and the SchemaStore workflow schema; smoke-tested with act.
 
+## Development
+
+`just` is the entry point: `just bootstrap` installs cargo-nextest, `just test` runs the tests, `just lint` runs the rustfmt and clippy gates, and `just ci` runs exactly what CI runs.
+
+Schemas and conformance fixtures come from a `pdk-spec` release pinned in `spec.lock` and vendored under `vendor/spec/` with `just sync-spec` (never edit `vendor/spec/` by hand). `spec.lock` is unpinned until `pdk-spec` v0.1.0 is tagged.
+
+scripts/sync-spec.sh is a byte-identical copy of pdk-cli's; change it there first.
+
 ## Licence
 
-Apache-2.0. The `LICENSE` file is added in work package 01.
+Apache-2.0. See [LICENSE](LICENSE).
