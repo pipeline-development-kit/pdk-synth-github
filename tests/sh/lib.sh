@@ -9,6 +9,28 @@ _tmproot=$(mktemp -d "${TMPDIR:-/tmp}/pdk-test.XXXXXX")
 trap 'rm -rf "$_tmproot"' EXIT
 trap 'rm -rf "$_tmproot"; exit 130' INT TERM
 
+# No network in tests: a fake curl comes first on PATH. It records its
+# arguments (one per line) in $FAKE_CURL_LOG and always fails.
+FAKE_CURL_LOG="$_tmproot/curl.log"
+mkdir "$_tmproot/fakebin"
+cat > "$_tmproot/fakebin/curl" <<'FAKE'
+#!/bin/sh
+for a in "$@"; do printf '%s\n' "$a"; done >> "$FAKE_CURL_LOG"
+echo "fake curl: network access is disabled in tests" >&2
+exit 22
+FAKE
+chmod +x "$_tmproot/fakebin/curl"
+PATH="$_tmproot/fakebin:$PATH"
+export PATH FAKE_CURL_LOG
+
+reset_curl_log() {
+  rm -f "$FAKE_CURL_LOG"
+}
+
+assert_curl_not_called() {
+  [ ! -e "$FAKE_CURL_LOG" ] || { fail "curl was called: $(tr '\n' ' ' < "$FAKE_CURL_LOG")"; return 1; }
+}
+
 new_tmpdir() {
   mktemp -d "$_tmproot/d.XXXXXX"
 }
