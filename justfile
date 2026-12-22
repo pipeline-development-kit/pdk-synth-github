@@ -9,7 +9,7 @@ default:
 # Install toolchains and pinned validators.
 bootstrap:
     rustup show active-toolchain
-    cargo install cargo-nextest --locked
+    cargo install cargo-nextest --locked --version 0.9.154
 
 # Run the unit, integration and shell tests.
 test:
