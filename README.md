@@ -25,6 +25,8 @@ Rust; depends on `pdk-plugin`, `pdk-yaml` and `pdk-testkit` from the `pdk-cli` r
 
 Schemas and conformance fixtures come from a `pdk-spec` release pinned in `spec.lock` and vendored under `vendor/spec/` with `just sync-spec` (never edit `vendor/spec/` by hand). `spec.lock` is unpinned until `pdk-spec` v0.1.0 is tagged.
 
+scripts/sync-spec.sh is a byte-identical copy of pdk-cli's; change it there first.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
