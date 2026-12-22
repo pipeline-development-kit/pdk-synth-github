@@ -92,6 +92,18 @@ just_ci_runs_lint_then_tests_and_not_bootstrap() {
   case " $deps " in *" bootstrap "*) fail "ci depends on bootstrap"; return 1 ;; esac
 }
 
+# Cross-check of the `test` recipe; tests/test_recipe.rs (run by nextest)
+# checks the same. Neither suite can guard the line that runs it: `|| true`,
+# a `-` prefix or deleting that line silences the suite and its guard
+# together. Each suite pins both lines exactly (`just --show` keeps any `-`
+# prefix, which `--dry-run` drops), so the suite on the other line catches it.
+test_recipe_runs_nextest_then_the_shell_suite_unguarded() {
+  shown=$(cd "$REPO_ROOT" && just --show test) || { fail "just --show test failed"; return 1; }
+  body=$(printf '%s\n' "$shown" | awk '/^test:/ { inside = 1; next } inside && /^    / { print; next } inside { exit }')
+  want=$(printf '    %s\n' 'cargo nextest run --all-targets' 'sh tests/sh/run.sh')
+  [ "$body" = "$want" ] || { fail "test recipe body is not exactly nextest then run.sh: $body"; return 1; }
+}
+
 ci_actions_are_pinned_to_full_shas() {
   uses=$(grep -E '^[[:space:]-]*uses:' "$WF") || { fail "no uses: lines"; return 1; }
   bad=$(printf '%s\n' "$uses" | grep -Ev 'uses:[[:space:]]*[^@[:space:]]+@[0-9a-f]{40}[[:space:]]+#[[:space:]]*v[0-9]' || true)
@@ -145,6 +157,7 @@ run_case ci_installs_pinned_just_and_nextest
 run_case bootstrap_pins_nextest_version
 run_case nextest_version_matches_between_ci_and_bootstrap
 run_case just_ci_runs_lint_then_tests_and_not_bootstrap
+run_case test_recipe_runs_nextest_then_the_shell_suite_unguarded
 run_case ci_actions_are_pinned_to_full_shas
 run_case licence_is_apache_2
 run_case toolchain_is_pinned_to_exact_version
