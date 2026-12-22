@@ -13,7 +13,7 @@ ci_workflow_has_job_ci_running_just_ci() {
   wf="$REPO_ROOT/.github/workflows/ci.yml"
   [ -f "$wf" ] || { fail "missing $wf"; return 1; }
   grep -Eq '^  ci:[[:space:]]*$' "$wf" || { fail "no job with id ci"; return 1; }
-  grep -Eq '^[[:space:]]+run:[[:space:]]*just ci[[:space:]]*$' "$wf" || { fail "no 'run: just ci' step"; return 1; }
+  grep -Eq '^[[:space:]]+(- )?run:[[:space:]]*just ci[[:space:]]*$' "$wf" || { fail "no 'run: just ci' step"; return 1; }
   grep -Eq '^  pull_request:' "$wf" || { fail "not triggered on pull_request"; return 1; }
   grep -Eq '^  push:' "$wf" || { fail "not triggered on push"; return 1; }
   grep -Eq 'branches:[[:space:]]*\[[[:space:]]*main[[:space:]]*\]' "$wf" || { fail "push not limited to main"; return 1; }
