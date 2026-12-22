@@ -105,7 +105,7 @@ half_pinned_lock_without_sha256_fails() {
   fx=$(make_fixture)
   seed_vendor "$ws"
   printf '{"version": "0.1.0", "sha256": null}\n' > "$ws/spec.lock"
-  expect_failure "$ws" 'spec.lock: "sha256" must be 64 hex characters' "$fx/pdk-spec-0.1.0.tar.gz"
+  expect_failure "$ws" 'spec.lock: "sha256" must be 64 lowercase hex characters' "$fx/pdk-spec-0.1.0.tar.gz"
 }
 
 half_pinned_lock_without_version_fails() {
