@@ -121,7 +121,24 @@ placeholder_recipes_exit_zero() {
   done
 }
 
+# scripts/sync-spec.sh is a byte-identical copy of pdk-cli's canonical
+# script (pdk-cli 6729eda). Change it in pdk-cli first, then update this hash.
+CANONICAL_SYNC_SPEC_SHA256=0b85078b6df51e6d9217218825893426880502be9e19e851c16bd6898b8a6699
+
+sync_spec_script_is_the_canonical_pdk_cli_copy() {
+  actual=$(sha256_of "$REPO_ROOT/scripts/sync-spec.sh")
+  [ "$actual" = "$CANONICAL_SYNC_SPEC_SHA256" ] \
+    || { fail "scripts/sync-spec.sh drifted from pdk-cli's (sha256 $actual)"; return 1; }
+}
+
+readme_says_sync_spec_is_copied_from_pdk_cli() {
+  grep -Fq "scripts/sync-spec.sh is a byte-identical copy of pdk-cli's; change it there first." "$REPO_ROOT/README.md" \
+    || { fail "README.md lacks the sync-spec provenance note"; return 1; }
+}
+
 run_case spec_lock_is_committed_unpinned
+run_case sync_spec_script_is_the_canonical_pdk_cli_copy
+run_case readme_says_sync_spec_is_copied_from_pdk_cli
 run_case ci_workflow_triggers_on_pull_request_and_push_to_main_only
 run_case ci_job_last_step_is_just_ci
 run_case ci_installs_pinned_just_and_nextest
